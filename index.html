@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IndustriXPro GR | Sistema de Cotizaciones</title>
+<style>
+  :root {
+    --carbon: #111827;
+    --carbon-soft: #1f2937;
+    --red: #dc2626;
+    --red-hover: #b91c1c;
+    --blue: #2563eb;
+    --blue-hover: #1d4ed8;
+    --bg: #f1f5f9;
+    --ice: #f8fafc;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.45; -webkit-text-size-adjust: 100%; }
+
+  /* LOGIN */
+  #login-screen { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #090d16 0%, #1f2937 100%); }
+  .login-card { background: #ffffff; width: 100%; max-width: 390px; border-radius: 8px; padding: 28px 22px; box-shadow: 0 15px 35px rgba(0,0,0,0.45); border-top: 5px solid var(--red); }
+  .login-logo-wrap { text-align: center; margin-bottom: 22px; }
+  .login-logo { max-height: 75px; max-width: 100%; object-fit: contain; display: none; margin: 0 auto 8px auto; }
+  .login-fallback { font-size: 26px; font-weight: 800; color: var(--carbon); margin-bottom: 4px; }
+  .login-fallback span { color: var(--red); }
+  .login-sub { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .login-group { margin-bottom: 14px; }
+  .login-error { display: none; background: #fef2f2; color: var(--red); border: 1px solid #fecaca; padding: 8px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 14px; text-align: center; }
+
+  /* APP PRINCIPAL */
+  #app-wrapper { display: none; }
+  header { background: var(--carbon); color: #fff; border-bottom: 4px solid var(--red); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .brand-area { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand-logo { height: 48px; width: auto; object-fit: contain; display: none; cursor: pointer; background: #fff; padding: 4px 8px; border-radius: 4px; }
+  .brand-fallback { font-size: 21px; font-weight: 800; color: #ffffff; cursor: pointer; }
+  .brand-fallback span { color: var(--red); }
+  .badge { background: var(--red); color: #fff; font-size: 10px; padding: 3px 10px; border-radius: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .user-pill { font-size: 12px; font-weight: 600; color: #f8fafc; background: var(--carbon-soft); border: 1px solid #374151; padding: 5px 10px; border-radius: 4px; }
+  .count-pill { background: var(--red); color: #fff; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 10px; }
+
+  button, .btn-file { cursor: pointer; border: none; border-radius: 4px; font-weight: 600; font-size: 12px; padding: 8px 13px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; touch-action: manipulation; }
+  .btn-dark { background: var(--carbon); color: #fff; }
+  .btn-dark:hover { background: #374151; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover { background: var(--red-hover); }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-blue:hover { background: var(--blue-hover); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--ice); border-color: #94a3b8; }
+  .btn-ghost { background: var(--carbon-soft); color: #e2e8f0; border: 1px solid #374151; }
+  .btn-ghost:hover { background: #374151; color: #fff; }
+  .btn-logout { background: rgba(220, 38, 38, 0.15); color: #fca5a5; border: 1px solid rgba(220, 38, 38, 0.4); }
+  .btn-logout:hover { background: var(--red); color: #fff; }
+  .btn-danger { background: transparent; color: var(--red); padding: 4px 8px; font-weight: bold; }
+  .btn-danger:hover { background: #fee2e2; }
+
+  /* MODALES */
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); z-index: 1000; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
+  .modal-box { background: #fff; width: 100%; max-width: 480px; max-height: 90dvh; overflow-y: auto; border-radius: 6px; padding: 20px; box-shadow: 0 15px 30px rgba(0,0,0,0.3); border-top: 4px solid var(--red); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; gap: 10px; }
+  .user-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .users-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; margin-top: 14px; }
+  .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; gap: 8px; flex-wrap: wrap; }
+  .role-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: #e2e8f0; color: #334155; text-transform: uppercase; margin-left: 6px; }
+  .history-modal-list { max-height: 55dvh; overflow-y: auto; margin-top: 12px; padding-right: 4px; }
+
+  /* LAYOUT PRINCIPAL */
+  .container { max-width: 1040px; margin: 18px auto; padding: 0 12px; }
+
+  .card { background: var(--card); border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04); overflow: hidden; }
+  .card-bar { background: var(--carbon); color: #fff; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--red); gap: 10px; flex-wrap: wrap; }
+  .card-bar-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-body { padding: 16px; }
+
+  .folio-pill { background: #fff; color: var(--carbon); padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .edit-banner { display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid var(--blue); color: #1e3a8a; padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 13px; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .section-strip { background: var(--carbon); color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 7px 12px; border-radius: 4px 4px 0 0; gap: 8px; flex-wrap: wrap; }
+  .section-box { background: var(--ice); border: 1px solid var(--border); border-top: none; padding: 14px; border-radius: 0 0 4px 4px; margin-bottom: 18px; }
+
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+
+  label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.3px; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 14px; color: var(--text); background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red); }
+
+  .item-inputs { display: grid; grid-template-columns: 3fr 85px 115px 125px; gap: 8px; margin-bottom: 10px; }
+  .item-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .inline-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .inline-group label { margin: 0; }
+  .inline-group select, .inline-group input { width: auto; min-width: 90px; padding: 6px 8px; font-size: 13px; font-weight: 600; }
+
+  /* TABLA DE PARTIDAS */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 4px; }
+  table { width: 100%; min-width: 540px; border-collapse: collapse; text-align: left; }
+  th { background: var(--carbon); color: #fff; font-size: 11px; text-transform: uppercase; padding: 9px 10px; letter-spacing: 0.4px; }
+  td { font-size: 13px; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
+  tbody tr:nth-child(even) { background: var(--ice); }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  /* TOTALES */
+  .bottom-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+  .totals-card { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; background: var(--ice); }
+  .totals-body { padding: 14px; }
+  .t-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: var(--text); }
+  .t-grand { background: var(--carbon); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; border-top: 3px solid var(--red); }
+  .t-grand-val { font-size: 19px; font-weight: 800; color: #fff; }
+  .t-legend { font-size: 10px; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; text-align: right; }
+
+  /* HISTORIAL */
+  .hist-item { border: 1px solid var(--border); border-left: 4px solid var(--carbon); border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+  .hist-item.active-edit { border-left-color: var(--blue); background: #eff6ff; }
+  .hist-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-wrap: wrap; }
+  .hist-folio { font-weight: 800; font-size: 12px; color: var(--red); }
+  .hist-date { font-size: 11px; color: var(--muted); }
+  .hist-client { font-weight: 700; font-size: 13px; color: var(--carbon); margin-bottom: 4px; }
+  .hist-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid #f1f5f9; gap: 6px; flex-wrap: wrap; }
+  .hist-total { font-weight: 800; font-size: 13px; color: var(--carbon); }
+  .hist-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .hist-btns button { padding: 4px 7px; font-size: 11px; min-height: 30px; }
+
+  @media (max-width: 760px) {
+    header { padding: 10px 14px; }
+    .header-actions { width: 100%; justify-content: flex-start; }
+    .grid-3, .item-inputs, .bottom-grid, .user-form-grid { grid-template-columns: 1fr; }
+    .card-body { padding: 14px; }
+  }
+
+  /* =========================================================
+     ESTILOS DE IMPRESIÓN / PDF REFINADOS
+     ========================================================= */
+  #print-area { display: none; }
+
+  @page {
+    size: letter;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #login-screen, #app-wrapper, .modal-backdrop { display: none !important; }
+    #print-area {
+      display: block !important;
+      width: 100%;
+      padding: 14mm 15mm;
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #1e293b;
+    }
+
+    .p-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #111827;
+      gap: 20px;
+    }
+    .p-brand-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .p-logo {
+      max-height: 62px;
+      max-width: 220px;
+      object-fit: contain;
+    }
+    .p-fallback-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #111827;
+    }
+    .p-fallback-title span { color: #dc2626; }
+    .p-doc-summary {
+      text-align: right;
+      min-width: 195px;
+    }
+    .p-doc-label {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #111827;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .p-folio-line {
+      font-size: 13px;
+      font-weight: 800;
+      color: #dc2626;
+      margin-bottom: 6px;
+    }
+    .p-meta-table {
+      margin-left: auto;
+      border-collapse: collapse;
+      font-size: 9.5px;
+      min-width: 0;
+    }
+    .p-meta-table td {
+      padding: 2px 0 2px 10px;
+      text-align: right;
+      border: none;
+    }
+    .p-meta-key {
+      color: #64748b;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .p-meta-val {
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .p-parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .p-party-col { padding: 2px 0; }
+    .p-party-kicker {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #dc2626;
+      margin-bottom: 5px;
+    }
+    .p-party-kicker.client { color: #334155; }
+    .p-party-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .p-party-line {
+      font-size: 9.8px;
+      color: #334155;
+      margin-bottom: 2px;
+    }
+    .p-lbl {
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .p-info-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 9.5px;
+    }
+    .p-info-cell-k {
+      font-size: 8.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .p-info-cell-v {
+      font-weight: 700;
+      color: #111827;
+      margin-top: 1px;
+    }
+
+    .p-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+    }
+    .p-table thead th {
+      background: #111827;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 9px;
+      border: none;
+    }
+    .p-table tbody tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .p-table tbody td {
+      padding: 9px 9px;
+      font-size: 10px;
+      color: #1e293b;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .p-table tbody tr:nth-child(even) { background: #fafbfc; }
+
+    .p-bottom {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .p-notes-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #111827;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+      border-bottom: 1.5px solid #111827;
+    }
+    .p-notes-text {
+      font-size: 9.5px;
+      color: #334155;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    .p-totals-panel {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .p-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      font-size: 10px;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .p-total-row strong { color: #111827; }
+    .p-total-final {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      border-top: 3px solid #dc2626;
+    }
+    .p-tax-flag {
+      padding: 5px 12px;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-align: right;
+      color: #dc2626;
+      background: #f8fafc;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo-wrap">
+      <img id="login-logo" class="login-logo" alt="IndustriXPro GR">
+      <div id="login-fallback" class="login-fallback">Industri<span>X</span>Pro GR</div>
+      <div class="login-sub">Acceso al Sistema de Cotizaciones</div>
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="login-group">
+        <label>Usuario</label>
+        <input type="text" id="login-user" required autocomplete="username" placeholder="Ej. admin" oninput="applySavedLogo()">
+      </div>
+      <div class="login-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <div id="login-error" class="login-error">Usuario o contraseña incorrectos.</div>
+      <button type="submit" class="btn-red" style="width:100%; padding:10px; font-size:13px;">Entrar al Sistema</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL HISTORIAL DE COTIZACIONES -->
+<div id="history-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 640px;">
+    <div class="modal-head">
+      <strong style="font-size:15px; color:var(--carbon);">Historial de Cotizaciones</strong>
+      <button type="button" class="btn-outline" style="padding:4px 8px;" onclick="closeHistoryModal()">✕</button>
+    </div>
+    <div>
+      <input type="text" id="search-history-input" placeholder="🔍 Buscar por folio o cliente..." onkeyup="renderHistory()">
+    </div>
+    <div id="history-list" class="history-modal-list">
+      <div style="text-align:center; color:#94a3b8; font-size:13px; padding:20px;">Sin cotizaciones guardadas.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DATOS FISCALES DEL EMISOR -->
+<div id="emitter-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 580px;">
+    <div class="modal-head">
+      <strong style="font-size:15px; color:var(--carbon);">Datos Fiscales del Emisor (Usuario Actual)</strong>
+      <button type="button" class="btn-outline" style="padding:4px 8px;" onclick="closeEmitterModal()">✕</button>
+    </div>
+    <form onsubmit="saveEmitterFromModal(event)">
+      <div class="user-form-grid">
+        <div>
+          <label>Nombre Comercial *</label>
+          <input type="text" id="em-nombre" required placeholder="Ej. IndustriXProGR">
+        </div>
+        <div>
+          <label>Razón Social / Nombre Fiscal *</label>
+          <input type="text" id="em-razon" required placeholder="Nombre o razón social">
+        </div>
+      </div>
+      <div class="user-form-grid">
+        <div>
+          <label>RFC</label>
+          <input type="text" id="em-rfc" placeholder="XAXX010101000" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label>Régimen Fiscal</label>
+          <input type="text" id="em-regimen" placeholder="626 - RESICO">
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Dirección Fiscal / Expedición</label>
+        <input type="text" id="em-direccion" placeholder="Calle, número, colonia, ciudad y estado">
+      </div>
+      <div class="user-form-grid">
+        <div>
+          <label>Teléfono</label>
+          <input type="text" id="em-telefono" placeholder="(656) 000-0000">
+        </div>
+        <div>
+          <label>Correo Electrónico</label>
+          <input type="email" id="em-correo" placeholder="correo@empresa.com">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn-outline" onclick="resetEmitterToDefault()">Restablecer base</button>
+        <button type="submit" class="btn-red">Guardar Datos del Emisor</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ADMINISTRAR USUARIOS -->
+<div id="users-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong style="font-size:15px; color:var(--carbon);">Administrar Usuarios</strong>
+      <button type="button" class="btn-outline" style="padding:4px 8px;" onclick="closeUsersModal()">✕</button>
+    </div>
+    <form onsubmit="createNewUser(event)">
+      <div class="user-form-grid">
+        <div>
+          <label>Nombre Completo *</label>
+          <input type="text" id="new-u-name" required placeholder="Ej. Guadalupe Gallegos">
+        </div>
+        <div>
+          <label>Usuario de acceso *</label>
+          <input type="text" id="new-u-user" required placeholder="Ej. ggallegos">
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+        <div style="flex:1; min-width:160px;">
+          <label>Contraseña *</label>
+          <input type="text" id="new-u-pass" required placeholder="Clave de acceso">
+        </div>
+        <button type="submit" class="btn-red">+ Dar de Alta Usuario</button>
+      </div>
+    </form>
+    <div id="users-list-container" class="users-list"></div>
+  </div>
+</div>
+
+<!-- MODAL CATÁLOGO DE CLIENTES -->
+<div id="clients-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 620px;">
+    <div class="modal-head">
+      <strong style="font-size:15px; color:var(--carbon);">Catálogo de Clientes</strong>
+      <button type="button" class="btn-outline" style="padding:4px 8px;" onclick="closeClientsModal()">✕</button>
+    </div>
+    <form onsubmit="saveClientFromModal(event)">
+      <input type="hidden" id="edit-client-id">
+      <div class="user-form-grid">
+        <div>
+          <label>Cliente / Razón Social *</label>
+          <input type="text" id="cat-c-name" required placeholder="Empresa S.A. de C.V.">
+        </div>
+        <div>
+          <label>RFC</label>
+          <input type="text" id="cat-c-rfc" placeholder="XAXX010101000" style="text-transform:uppercase;">
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div>
+          <label>Contacto</label>
+          <input type="text" id="cat-c-contact" placeholder="Ing. Nombre">
+        </div>
+        <div>
+          <label>Correo</label>
+          <input type="email" id="cat-c-email" placeholder="correo@empresa.com">
+        </div>
+        <div>
+          <label>Teléfono</label>
+          <input type="text" id="cat-c-phone" placeholder="(656) 000-0000">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" id="btn-cancel-client" class="btn-outline" style="display:none;" onclick="resetClientForm()">Cancelar</button>
+        <button type="submit" id="btn-save-client" class="btn-red">+ Guardar Cliente</button>
+      </div>
+    </form>
+    <div style="margin-top:12px;">
+      <input type="text" id="search-client-input" placeholder="🔍 Buscar cliente por nombre o RFC..." onkeyup="renderClientsList()">
+    </div>
+    <div id="clients-list-container" class="users-list" style="max-height:240px;"></div>
+  </div>
+</div>
+
+<!-- MODAL CATÁLOGO DE PRODUCTOS / SERVICIOS -->
+<div id="catalog-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 620px;">
+    <div class="modal-head">
+      <strong style="font-size:15px; color:var(--carbon);">Catálogo de Productos / Servicios</strong>
+      <button type="button" class="btn-outline" style="padding:4px 8px;" onclick="closeCatalogModal()">✕</button>
+    </div>
+    <form onsubmit="saveCatalogFromModal(event)">
+      <input type="hidden" id="edit-cat-id">
+      <div style="margin-bottom:10px;">
+        <label>Descripción del Servicio o Producto *</label>
+        <input type="text" id="cat-p-desc" required placeholder="Ej. Llave stillson de hierro maleable de 18&quot;">
+      </div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div>
+          <label>Cantidad Base</label>
+          <input type="number" id="cat-p-qty" value="1" min="0.01" step="any">
+        </div>
+        <div>
+          <label>Unidad</label>
+          <select id="cat-p-unit">
+            <option value="Servicio">Servicio</option>
+            <option value="Curso">Curso</option>
+            <option value="Pieza">Pieza</option>
+            <option value="Hora">Hora</option>
+            <option value="Lote">Lote</option>
+          </select>
+        </div>
+        <div>
+          <label>Precio Unitario *</label>
+          <input type="number" id="cat-p-price" required placeholder="0.00" min="0" step="any">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" id="btn-cancel-cat" class="btn-outline" style="display:none;" onclick="resetCatalogForm()">Cancelar</button>
+        <button type="submit" id="btn-save-cat" class="btn-red">+ Guardar Concepto</button>
+      </div>
+    </form>
+    <div style="margin-top:12px;">
+      <input type="text" id="search-cat-input" placeholder="🔍 Buscar producto o servicio..." onkeyup="renderCatalogList()">
+    </div>
+    <div id="catalog-list-container" class="users-list" style="max-height:240px;"></div>
+  </div>
+</div>
+
+<!-- APLICACIÓN PRINCIPAL -->
+<div id="app-wrapper">
+  <header>
+    <div class="brand-area">
+      <img id="header-logo" class="brand-logo" title="Clic para cambiar logotipo" onclick="document.getElementById('logo-input').click()">
+      <div id="logo-fallback" class="brand-fallback" onclick="document.getElementById('logo-input').click()">Industri<span>X</span>Pro GR</div>
+      <span class="badge">Sistema de Cotizaciones</span>
+    </div>
+    <div class="header-actions">
+      <span id="active-user-badge" class="user-pill">👤 admin</span>
+      <button type="button" class="btn-ghost" onclick="openHistoryModal()">📜 Historial <span id="hist-count" class="count-pill">0</span></button>
+      <button type="button" class="btn-ghost" onclick="openEmitterModal()">🏛️ Mi Emisor</button>
+      <button type="button" class="btn-ghost" onclick="openClientsModal()">🏢 Clientes</button>
+      <button type="button" class="btn-ghost" onclick="openCatalogModal()">📦 Conceptos</button>
+      <button type="button" id="btn-manage-users" class="btn-ghost" onclick="openUsersModal()">👥 Usuarios</button>
+      <label class="btn-file btn-ghost" style="margin:0; text-transform:none;">
+        🖼️ Cargar Logo
+        <input type="file" id="logo-input" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+      </label>
+      <button type="button" class="btn-ghost" onclick="exportBackup()">💾 Respaldar</button>
+      <label class="btn-file btn-ghost" style="margin:0; text-transform:none;">
+        📂 Restaurar
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </label>
+      <button type="button" class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- FORMULARIO PRINCIPAL -->
+    <div class="card">
+      <div class="card-bar">
+        <span id="form-title" class="card-bar-title">Nueva Cotización</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="folio-pill">
+            <span id="folio-caption" style="color:var(--muted); font-weight:600;">Folio siguiente:</span>
+            <span id="next-folio" style="color:var(--red); font-weight:800;">#0000</span>
+          </div>
+          <button type="button" class="btn-ghost" style="padding:5px 10px;" onclick="resetForm()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div id="edit-banner" class="edit-banner">
+          <span>✏️ <strong>Modo Edición:</strong> Modificando cotización <strong id="edit-folio-label"></strong></span>
+          <button type="button" class="btn-outline" onclick="cancelEdit()">Cancelar edición</button>
+        </div>
+
+        <!-- BLOQUE DATOS DEL EMISOR ACTIVO -->
+        <div class="section-strip" style="background:var(--carbon-soft); display:flex; justify-content:space-between; align-items:center;">
+          <span>Datos del Emisor (Usuario Activo)</span>
+          <button type="button" class="btn-ghost" style="padding:2px 8px; font-size:10px; min-height:28px;" onclick="openEmitterModal()">✏️ Editar info fiscal</button>
+        </div>
+        <div id="emitter-summary-box" class="section-box" style="margin-bottom:14px; padding:10px 14px; font-size:12px;"></div>
+
+        <!-- BLOQUE DATOS DEL RECEPTOR / CLIENTE -->
+        <div class="section-strip" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Datos del Receptor / Cliente</span>
+          <button type="button" class="btn-ghost" style="padding:2px 8px; font-size:10px; min-height:28px;" onclick="saveCurrentClientToCatalog()">💾 Guardar cliente actual en catálogo</button>
+        </div>
+        <div class="section-box">
+          <div style="margin-bottom:10px;">
+            <label>Seleccionar del Catálogo de Clientes</label>
+            <select id="client-selector" onchange="fillClientFromSelector()">
+              <option value="">-- Nuevo cliente / Escribir manualmente --</option>
+            </select>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>Cliente / Razón Social *</label>
+              <input type="text" id="client_name" placeholder="Nombre de la empresa o cliente">
+            </div>
+            <div>
+              <label>RFC del Cliente</label>
+              <input type="text" id="client_rfc" placeholder="XAXX010101000" style="text-transform:uppercase;">
+            </div>
+            <div>
+              <label>Vigencia de Cotización</label>
+              <input type="text" id="validity" value="15 días">
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:0;">
+            <div>
+              <label>Contacto / Atención a</label>
+              <input type="text" id="contact" placeholder="Ing. / Lic. Nombre">
+            </div>
+            <div>
+              <label>Correo Electrónico</label>
+              <input type="email" id="client_email" placeholder="cliente@empresa.com">
+            </div>
+            <div>
+              <label>Teléfono</label>
+              <input type="text" id="phone" placeholder="(656) 000-0000">
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE AGREGAR PARTIDA -->
+        <div class="section-strip" style="background:var(--carbon-soft); display:flex; justify-content:space-between; align-items:center;">
+          <span>Agregar Partida / Servicio</span>
+          <button type="button" class="btn-ghost" style="padding:2px 8px; font-size:10px; min-height:28px;" onclick="saveCurrentItemToCatalog()">💾 Guardar partida en catálogo</button>
+        </div>
+        <div class="section-box">
+          <div style="margin-bottom:10px;">
+            <label>Insertar Concepto Guardado</label>
+            <select id="catalog-item-selector" onchange="if(this.value) { insertCatalogItem(this.value); this.value=''; }">
+              <option value="">-- Seleccionar producto o servicio guardado --</option>
+            </select>
+          </div>
+          <div class="item-inputs">
+            <div>
+              <label>Descripción del Servicio o Producto</label>
+              <input type="text" id="item-desc" placeholder="Describe el servicio, curso o refacción..." onkeydown="if(event.key==='Enter') addItem()">
+            </div>
+            <div>
+              <label>Cant.</label>
+              <input type="number" id="item-qty" value="1" min="0.01" step="any">
+            </div>
+            <div>
+              <label>Unidad</label>
+              <select id="item-unit">
+                <option value="Servicio">Servicio</option>
+                <option value="Curso">Curso</option>
+                <option value="Pieza">Pieza</option>
+                <option value="Hora">Hora</option>
+                <option value="Lote">Lote</option>
+              </select>
+            </div>
+            <div>
+              <label>Precio Unitario</label>
+              <input type="number" id="item-price" placeholder="0.00" min="0" step="any" onkeydown="if(event.key==='Enter') addItem()">
+            </div>
+          </div>
+          <div class="item-controls">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <div class="inline-group">
+                <label>Moneda:</label>
+                <select id="currency" onchange="updateTotals()">
+                  <option value="MXN">MXN</option>
+                  <option value="USD">USD</option>
+                </select>
+              </div>
+              <div class="inline-group">
+                <label>IVA:</label>
+                <select id="tax-mode" onchange="updateTotals()">
+                  <option value="0">Sin IVA (Precio más IVA)</option>
+                  <option value="0.08">Con IVA 8% (Frontera)</option>
+                  <option value="0.16">Con IVA 16% (General)</option>
+                </select>
+              </div>
+              <div class="inline-group">
+                <label>Anticipo:</label>
+                <select id="advance-mode" onchange="handleAdvanceChange()">
+                  <option value="none">Sin anticipo</option>
+                  <option value="50">50% anticipo</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+                <input type="text" id="advance-custom" placeholder="Ej. 30% o $500" style="display:none; width:115px;" oninput="applyAdvanceToTerms()">
+              </div>
+            </div>
+            <button type="button" class="btn-dark" onclick="addItem()">+ Agregar Partida</button>
+          </div>
+        </div>
+
+        <!-- TABLA DE PARTIDAS -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:65px;">Cant.</th>
+                <th style="width:90px;">Unidad</th>
+                <th>Concepto / Descripción</th>
+                <th class="text-right" style="width:120px;">P. Unit</th>
+                <th class="text-right" style="width:125px;">Importe</th>
+                <th class="text-center" style="width:45px;"></th>
+              </tr>
+            </thead>
+            <tbody id="items-body">
+              <tr><td colspan="6" class="text-center" style="color:#94a3b8; padding:20px;">No hay partidas agregadas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- CONDICIONES Y TOTALES -->
+        <div class="bottom-grid">
+          <div>
+            <div style="margin-bottom:10px;">
+              <label>Condiciones Comerciales</label>
+              <textarea id="terms" rows="3">Precios sujetos a cambio sin previo aviso. Tiempo de entrega a convenir. No requiere anticipo.</textarea>
+            </div>
+            <div>
+              <label>Notas Adicionales</label>
+              <textarea id="notes" rows="2" placeholder="Observaciones técnicas, tiempo de entrega estimado, etc."></textarea>
+            </div>
+          </div>
+
+          <div class="totals-card">
+            <div class="totals-body">
+              <div id="tax-breakdown" style="display:none;">
+                <div class="t-line"><span>Subtotal:</span><strong id="disp-sub">$ 0.00</strong></div>
+                <div class="t-line"><span id="disp-tax-label">IVA (8%):</span><strong id="disp-tax">$ 0.00</strong></div>
+              </div>
+              <div id="disp-tax-legend" class="t-legend">PRECIO MÁS IVA</div>
+            </div>
+            <div>
+              <div id="total-row" class="t-grand">
+                <span style="font-size:13px; font-weight:700;">TOTAL <span id="disp-curr">MXN</span>:</span>
+                <span id="disp-tot" class="t-grand-val">$ 0.00</span>
+              </div>
+              <div style="padding:10px; background:#fff; display:flex; flex-direction:column; gap:6px;">
+                <button type="button" id="btn-main-save" class="btn-red" style="width:100%; padding:10px;" onclick="saveAndPrint()">Guardar y Generar PDF</button>
+                <button type="button" class="btn-outline" style="width:100%;" onclick="previewPrint()">Solo Vista Previa PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÁREA OCULTA PARA IMPRESIÓN / PDF -->
+<div id="print-area"></div>
+
+<script>
+  const DEFAULT_EMITTER = {
+    nombre: "IndustriXProGR",
+    razonSocial: "Guadalupe Gallegos Piña",
+    rfc: "GAPG830524EX9",
+    regimen: "626 - Régimen Simplificado de Confianza (RESICO)",
+    direccion: "Región de San Sebastián 1420, Jardines de San Miguel, Ciudad Juárez, Chihuahua",
+    telefono: "(656) 551-1692",
+    correo: "gpegallegos1@gmail.com"
+  };
+
+  const USERS_KEY = 'ixgr_users_list';
+  const SESSION_KEY = 'ixgr_logged_user_obj';
+  const DEFAULT_ADMIN = { user: "admin", pass: "ixgr2026", name: "Guadalupe Gallegos", role: "admin" };
+
+
+  let items = [];
+  let editingId = null;
+
+  function getUserKey(base) {
+    const current = getCurrentUser();
+    const prefix = current && current.user ? current.user.toLowerCase().trim() : 'default';
+    return `${base}_${prefix}`;
+  }
+
+  function getActiveEmitter() {
+    const current = getCurrentUser();
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(getUserKey('ixgr_emitter')) || 'null');
+    } catch (e) { saved = null; }
+
+    return {
+      nombre: (saved && saved.nombre) || DEFAULT_EMITTER.nombre,
+      razonSocial: (saved && saved.razonSocial) || (current && current.name) || DEFAULT_EMITTER.razonSocial,
+      rfc: (saved && saved.rfc) || DEFAULT_EMITTER.rfc,
+      regimen: (saved && saved.regimen) || DEFAULT_EMITTER.regimen,
+      direccion: (saved && saved.direccion) || DEFAULT_EMITTER.direccion,
+      telefono: (saved && saved.telefono) || DEFAULT_EMITTER.telefono,
+      correo: (saved && saved.correo) || DEFAULT_EMITTER.correo
+    };
+  }
+
+  function saveEmitterData(obj) {
+    localStorage.setItem(getUserKey('ixgr_emitter'), JSON.stringify(obj));
+    renderEmitterSummary();
+  }
+
+  function renderEmitterSummary() {
+    const box = document.getElementById('emitter-summary-box');
+    if (!box) return;
+    const em = getActiveEmitter();
+    box.innerHTML = `
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px 14px;">
+        <div><strong>Emisor:</strong> ${em.nombre} (${em.razonSocial})</div>
+        <div><strong>RFC:</strong> ${em.rfc || 'No especificado'}</div>
+        <div><strong>Régimen:</strong> ${em.regimen || 'No especificado'}</div>
+        <div><strong>Contacto:</strong> ${em.telefono || '—'} · ${em.correo || '—'}</div>
+        <div style="grid-column:1 / -1;"><strong>Dirección:</strong> ${em.direccion || 'No especificada'}</div>
+      </div>
+    `;
+  }
+
+  function openEmitterModal() {
+    const em = getActiveEmitter();
+    document.getElementById('em-nombre').value = em.nombre || '';
+    document.getElementById('em-razon').value = em.razonSocial || '';
+    document.getElementById('em-rfc').value = em.rfc || '';
+    document.getElementById('em-regimen').value = em.regimen || '';
+    document.getElementById('em-direccion').value = em.direccion || '';
+    document.getElementById('em-telefono').value = em.telefono || '';
+    document.getElementById('em-correo').value = em.correo || '';
+    document.getElementById('emitter-modal').style.display = 'flex';
+  }
+
+  function closeEmitterModal() {
+    document.getElementById('emitter-modal').style.display = 'none';
+  }
+
+  function saveEmitterFromModal(e) {
+    e.preventDefault();
+    saveEmitterData({
+      nombre: document.getElementById('em-nombre').value.trim() || DEFAULT_EMITTER.nombre,
+      razonSocial: document.getElementById('em-razon').value.trim() || DEFAULT_EMITTER.razonSocial,
+      rfc: document.getElementById('em-rfc').value.trim().toUpperCase(),
+      regimen: document.getElementById('em-regimen').value.trim(),
+      direccion: document.getElementById('em-direccion').value.trim(),
+      telefono: document.getElementById('em-telefono').value.trim(),
+      correo: document.getElementById('em-correo').value.trim()
+    });
+    closeEmitterModal();
+    alert("Información fiscal del emisor guardada para este usuario.");
+  }
+
+  function resetEmitterToDefault() {
+    if (!confirm("¿Restablecer los datos fiscales de este usuario a los valores base?")) return;
+    localStorage.removeItem(getUserKey('ixgr_emitter'));
+    openEmitterModal();
+    renderEmitterSummary();
+  }
+
+  function getLogoKeyForContext() {
+    const current = getCurrentUser();
+    if (current && current.user) {
+      return `ixgr_logo_${current.user.toLowerCase().trim()}`;
+    }
+    const typedUser = (document.getElementById('login-user')?.value || '').trim().toLowerCase();
+    return typedUser ? `ixgr_logo_${typedUser}` : 'ixgr_logo_admin';
+  }
+
+  window.onload = function() {
+    ensureUsersInitialized();
+    checkSession();
+  };
+
+  function ensureUsersInitialized() {
+    if (getUsers().length === 0) saveUsers([DEFAULT_ADMIN]);
+  }
+
+  function getUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); } catch(e) { return []; }
+  }
+  function saveUsers(arr) { localStorage.setItem(USERS_KEY, JSON.stringify(arr)); }
+  function getCurrentUser() {
+    try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch(e) { return null; }
+  }
+
+  function checkSession() {
+    const current = getCurrentUser();
+    if (current) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-wrapper').style.display = 'block';
+      document.getElementById('active-user-badge').textContent = "👤 " + (current.name || current.user);
+      document.getElementById('btn-manage-users').style.display = (current.role === 'admin') ? 'inline-flex' : 'none';
+      applySavedLogo();
+      renderEmitterSummary();
+      updateFolio();
+      renderHistory();
+      populateClientSelector();
+      populateCatalogItemSelector();
+    } else {
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('app-wrapper').style.display = 'none';
+      applySavedLogo();
+    }
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    const found = getUsers().find(x => x.user.toLowerCase() === u.toLowerCase() && x.pass === p);
+    if (found) {
+      document.getElementById('login-error').style.display = 'none';
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(found));
+      document.getElementById('login-pass').value = '';
+      checkSession();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    resetForm();
+    sessionStorage.removeItem(SESSION_KEY);
+    checkSession();
+  }
+
+  function openHistoryModal() {
+    document.getElementById('search-history-input').value = '';
+    renderHistory();
+    document.getElementById('history-modal').style.display = 'flex';
+  }
+  function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
+
+  function openUsersModal() { renderUsersList(); document.getElementById('users-modal').style.display = 'flex'; }
+  function closeUsersModal() { document.getElementById('users-modal').style.display = 'none'; }
+
+  function createNewUser(e) {
+    e.preventDefault();
+    const name = document.getElementById('new-u-name').value.trim();
+    const user = document.getElementById('new-u-user').value.trim().toLowerCase();
+    const pass = document.getElementById('new-u-pass').value.trim();
+    if (!name || !user || !pass) return;
+    const list = getUsers();
+    if (list.some(x => x.user.toLowerCase() === user)) { alert("Ese usuario ya existe."); return; }
+    list.push({ user, pass, name, role: "ventas" });
+    saveUsers(list);
+    ['new-u-name','new-u-user','new-u-pass'].forEach(id => document.getElementById(id).value = '');
+    renderUsersList();
+  }
+
+  function deleteUser(username) {
+    if (username.toLowerCase() === 'admin') return;
+    if (!confirm(`¿Eliminar al usuario "${username}"?`)) return;
+    saveUsers(getUsers().filter(x => x.user !== username));
+    renderUsersList();
+  }
+
+  function renderUsersList() {
+    document.getElementById('users-list-container').innerHTML = getUsers().map(u => `
+      <div class="user-row">
+        <div>
+          <strong>${u.name}</strong> <span class="role-tag">${u.role === 'admin' ? 'Admin' : 'Usuario'}</span>
+          <div style="font-size:11px; color:#64748b;">Usuario: <strong>${u.user}</strong> · Contraseña: <strong>${u.pass}</strong></div>
+        </div>
+        ${u.role !== 'admin' ? `<button type="button" class="btn-danger" onclick="deleteUser('${u.user}')">✕</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function uploadLogo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        localStorage.setItem(getUserKey('ixgr_logo'), ev.target.result);
+        applySavedLogo();
+      } catch(err) {
+        alert("Imagen muy pesada. Usa una menor a 2 MB.");
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }
+
+  function applySavedLogo() {
+    const savedLogo = localStorage.getItem(getLogoKeyForContext());
+    const imgEl = document.getElementById('header-logo');
+    const fbEl = document.getElementById('logo-fallback');
+    const loginImg = document.getElementById('login-logo');
+    const loginFb = document.getElementById('login-fallback');
+
+    if (savedLogo) {
+      imgEl.src = savedLogo; imgEl.style.display = 'block'; fbEl.style.display = 'none';
+      if (loginImg) { loginImg.src = savedLogo; loginImg.style.display = 'block'; }
+      if (loginFb) loginFb.style.display = 'none';
+    } else {
+      imgEl.style.display = 'none'; fbEl.style.display = 'block';
+      if (loginImg) loginImg.style.display = 'none';
+      if (loginFb) loginFb.style.display = 'block';
+    }
+  }
+
+  function getQuotes() {
+    try { return JSON.parse(localStorage.getItem(getUserKey('ixgr_cotizaciones')) || '[]'); } catch(e) { return []; }
+  }
+  function saveQuotes(arr) { localStorage.setItem(getUserKey('ixgr_cotizaciones'), JSON.stringify(arr)); }
+
+  function nextFolio() {
+    const d = new Date();
+    const pref = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const count = getQuotes().filter(q => q.folio && q.folio.startsWith(pref)).length + 1;
+    return pref + String(count).padStart(3, '0');
+  }
+
+  function updateFolio() {
+    if (editingId) {
+      const q = getQuotes().find(x => x.id === editingId);
+      if (q) {
+        document.getElementById('folio-caption').textContent = "Editando:";
+        document.getElementById('next-folio').textContent = "#" + q.folio;
+        document.getElementById('next-folio').style.color = "#2563eb";
+        return;
+      }
+    }
+    document.getElementById('folio-caption').textContent = "Folio siguiente:";
+    document.getElementById('next-folio').textContent = "#" + nextFolio();
+    document.getElementById('next-folio').style.color = "#dc2626";
+  }
+
+  function money(n) {
+    return Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ================= ANTICIPO FLEXIBLE =================
+  function handleAdvanceChange() {
+    const mode = document.getElementById('advance-mode').value;
+    const customInp = document.getElementById('advance-custom');
+    customInp.style.display = (mode === 'custom') ? 'inline-block' : 'none';
+    applyAdvanceToTerms();
+  }
+
+  function getAdvanceSummaryText() {
+    const mode = document.getElementById('advance-mode').value;
+    if (mode === '50') return "Se requiere 50% de anticipo.";
+    if (mode === 'custom') {
+      const val = document.getElementById('advance-custom').value.trim();
+      return val ? `Anticipo requerido: ${val}.` : "Anticipo a convenir.";
+    }
+    return "No requiere anticipo.";
+  }
+
+  function applyAdvanceToTerms() {
+    const termsEl = document.getElementById('terms');
+    const base = "Precios sujetos a cambio sin previo aviso. Tiempo de entrega a convenir.";
+    const advText = getAdvanceSummaryText();
+    if (!termsEl.value.trim() || termsEl.value.startsWith("Precios sujetos a cambio sin previo aviso. Tiempo de entrega a convenir.")) {
+      termsEl.value = `${base} ${advText}`;
+    }
+  }
+
+  function addItem() {
+    const desc = document.getElementById('item-desc').value.trim();
+    const qty = parseFloat(document.getElementById('item-qty').value);
+    const unit = document.getElementById('item-unit').value;
+    const price = parseFloat(document.getElementById('item-price').value);
+    if (!desc || isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) {
+      alert("Completa descripción, cantidad y precio.");
+      return;
+    }
+    items.push({ desc, qty, unit, price, subtotal: qty * price });
+    document.getElementById('item-desc').value = "";
+    document.getElementById('item-qty').value = "1";
+    document.getElementById('item-price').value = "";
+    document.getElementById('item-desc').focus();
+    renderItems();
+  }
+
+  function removeItem(i) { items.splice(i, 1); renderItems(); }
+
+  function renderItems() {
+    const tbody = document.getElementById('items-body');
+    if (items.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="color:#94a3b8; padding:20px;">No hay partidas agregadas.</td></tr>';
+      updateTotals();
+      return;
+    }
+    tbody.innerHTML = items.map((it, i) => `
+      <tr>
+        <td><strong>${it.qty}</strong></td>
+        <td style="color:#64748b; font-size:12px;">${it.unit}</td>
+        <td>${it.desc}</td>
+        <td class="text-right">$${money(it.price)}</td>
+        <td class="text-right"><strong>$${money(it.subtotal)}</strong></td>
+        <td class="text-center"><button type="button" class="btn-danger" onclick="removeItem(${i})">✕</button></td>
+      </tr>
+    `).join('');
+    updateTotals();
+  }
+
+  function updateTotals() {
+    const curr = document.getElementById('currency').value;
+    const taxRate = parseFloat(document.getElementById('tax-mode').value) || 0;
+    const sub = items.reduce((a, b) => a + b.subtotal, 0);
+    const tax = sub * taxRate;
+    const tot = sub + tax;
+
+    const breakdown = document.getElementById('tax-breakdown');
+    const legend = document.getElementById('disp-tax-legend');
+
+    if (taxRate > 0) {
+      breakdown.style.display = 'block';
+      document.getElementById('disp-sub').textContent = "$ " + money(sub);
+      document.getElementById('disp-tax-label').textContent = `IVA (${(taxRate * 100).toFixed(0)}%):`;
+      document.getElementById('disp-tax').textContent = "$ " + money(tax);
+      legend.textContent = "IVA INCLUIDO";
+    } else {
+      breakdown.style.display = 'none';
+      legend.textContent = "PRECIO MÁS IVA";
+    }
+
+    document.getElementById('disp-curr').textContent = curr;
+    document.getElementById('disp-tot').textContent = "$ " + money(tot);
+    return { sub, tax, taxRate, tot, curr };
+  }
+
+  function setEditUI(active, folioText) {
+    const banner = document.getElementById('edit-banner');
+    const title = document.getElementById('form-title');
+    const mainBtn = document.getElementById('btn-main-save');
+    if (active) {
+      banner.style.display = 'flex';
+      document.getElementById('edit-folio-label').textContent = "#" + folioText;
+      title.textContent = "Editar Cotización";
+      mainBtn.textContent = "Actualizar y Generar PDF";
+      mainBtn.className = "btn-blue";
+    } else {
+      banner.style.display = 'none';
+      title.textContent = "Nueva Cotización";
+      mainBtn.textContent = "Guardar y Generar PDF";
+      mainBtn.className = "btn-red";
+    }
+  }
+
+  function cancelEdit() {
+    editingId = null; setEditUI(false); resetForm(); updateFolio(); renderHistory();
+  }
+
+  function resetForm() {
+    if (editingId) { editingId = null; setEditUI(false); updateFolio(); renderHistory(); }
+    document.getElementById('client-selector').value = '';
+    ['client_name','client_rfc','contact','phone','client_email','notes','advance-custom'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('validity').value = '15 días';
+    document.getElementById('currency').value = 'MXN';
+    document.getElementById('tax-mode').value = '0';
+    document.getElementById('advance-mode').value = 'none';
+    document.getElementById('advance-custom').style.display = 'none';
+    document.getElementById('terms').value = 'Precios sujetos a cambio sin previo aviso. Tiempo de entrega a convenir. No requiere anticipo.';
+    items = [];
+    renderItems();
+  }
+
+  function loadQuoteIntoForm(q) {
+    document.getElementById('client-selector').value = '';
+    document.getElementById('client_name').value = q.client_name || '';
+    document.getElementById('client_rfc').value = q.client_rfc || '';
+    document.getElementById('contact').value = q.contact || '';
+    document.getElementById('phone').value = q.phone || '';
+    document.getElementById('client_email').value = q.client_email || '';
+    document.getElementById('validity').value = q.validity || '15 días';
+    document.getElementById('terms').value = q.terms || '';
+    document.getElementById('notes').value = q.notes || '';
+    document.getElementById('currency').value = q.currency || 'MXN';
+    document.getElementById('tax-mode').value = q.taxRate !== undefined ? String(q.taxRate) : '0';
+    document.getElementById('advance-mode').value = q.advanceMode || 'none';
+    document.getElementById('advance-custom').value = q.advanceCustom || '';
+    document.getElementById('advance-custom').style.display = (q.advanceMode === 'custom') ? 'inline-block' : 'none';
+    items = JSON.parse(JSON.stringify(q.items || []));
+    renderItems();
+    closeHistoryModal();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function editQ(id) {
+    const q = getQuotes().find(x => x.id === id);
+    if (!q) return;
+    editingId = q.id; setEditUI(true, q.folio); updateFolio(); loadQuoteIntoForm(q); renderHistory();
+  }
+
+  function cloneQ(id) {
+    const q = getQuotes().find(x => x.id === id);
+    if (!q) return;
+    editingId = null; setEditUI(false); updateFolio(); loadQuoteIntoForm(q); renderHistory();
+  }
+
+  function deleteQ(id) {
+    if (!confirm("¿Eliminar esta cotización del historial?")) return;
+    saveQuotes(getQuotes().filter(x => x.id !== id));
+    if (editingId === id) cancelEdit();
+    else { updateFolio(); renderHistory(); }
+  }
+
+  function reprintQ(id) {
+    const q = getQuotes().find(x => x.id === id);
+    if (q) triggerPrint(q);
+  }
+
+  function buildQuoteObj(folioStr, existingId, existingDate, existingCreator, existingStatus) {
+    const t = updateTotals();
+    const current = getCurrentUser();
+    const emitter = getActiveEmitter();
+    return {
+      id: existingId || Date.now(),
+      folio: folioStr,
+      date: existingDate || new Date().toLocaleDateString('es-MX'),
+      createdBy: existingCreator || (current ? current.name : emitter.razonSocial),
+      status: existingStatus || 'Pendiente',
+      emitterSnapshot: emitter,
+      client_name: document.getElementById('client_name').value.trim() || "CLIENTE MOSTRADOR",
+      client_rfc: document.getElementById('client_rfc').value.trim().toUpperCase(),
+      contact: document.getElementById('contact').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      client_email: document.getElementById('client_email').value.trim(),
+      validity: document.getElementById('validity').value.trim(),
+      terms: document.getElementById('terms').value.trim(),
+      notes: document.getElementById('notes').value.trim(),
+      advanceMode: document.getElementById('advance-mode').value,
+      advanceCustom: document.getElementById('advance-custom').value.trim(),
+      currency: t.curr,
+      taxRate: t.taxRate,
+      subtotal: t.sub,
+      tax: t.tax,
+      items: items,
+      total: t.tot
+    };
+  }
+
+  function saveAndPrint() {
+    if (!document.getElementById('client_name').value.trim()) { alert("Ingresa el nombre del cliente."); return; }
+    if (items.length === 0) { alert("Agrega al menos una partida."); return; }
+    const list = getQuotes();
+    let q;
+    if (editingId) {
+      const idx = list.findIndex(x => x.id === editingId);
+      if (idx !== -1) {
+        q = buildQuoteObj(list[idx].folio, list[idx].id, list[idx].date, list[idx].createdBy, list[idx].status);
+        list[idx] = q;
+      } else { q = buildQuoteObj(nextFolio()); list.unshift(q); }
+      editingId = null; setEditUI(false);
+    } else {
+      q = buildQuoteObj(nextFolio());
+      list.unshift(q);
+    }
+    autoSaveClient(q);
+    saveQuotes(list); updateFolio(); renderHistory(); triggerPrint(q);
+  }
+
+  function previewPrint() {
+    if (items.length === 0) { alert("Agrega al menos una partida."); return; }
+    let folioPreview = "BORRADOR";
+    if (editingId) {
+      const existing = getQuotes().find(x => x.id === editingId);
+      if (existing) folioPreview = existing.folio + "-BORRADOR";
+    }
+    triggerPrint(buildQuoteObj(folioPreview));
+  }
+
+  function triggerPrint(q) {
+    const em = getActiveEmitter();
+    const savedLogo = localStorage.getItem(getUserKey('ixgr_logo'));
+    const logoHtml = savedLogo
+      ? `<img src="${savedLogo}" alt="${em.nombre}" class="p-logo">`
+      : `<div class="p-fallback-title">${em.nombre}</div>`;
+
+    const rowsHtml = q.items.map(it => `
+      <tr>
+        <td style="text-align:center; font-weight:700;">${it.qty}</td>
+        <td style="text-align:center; color:#475569;">${it.unit}</td>
+        <td>${it.desc}</td>
+        <td style="text-align:right;">$${money(it.price)}</td>
+        <td style="text-align:right;"><strong>$${money(it.subtotal)}</strong></td>
+      </tr>
+    `).join('');
+
+    const hasTax = (q.taxRate && q.taxRate > 0);
+    const subVal = q.subtotal !== undefined ? q.subtotal : q.total;
+    const taxVal = q.tax || 0;
+    const taxLabelText = q.taxRate === 0.08 ? "IVA 8% (Frontera)" : (q.taxRate === 0.16 ? "IVA 16% (General)" : "Precio más IVA");
+
+    const totalsHtml = hasTax ? `
+      <div class="p-total-row"><span>Subtotal:</span><strong>$${money(subVal)}</strong></div>
+      <div class="p-total-row"><span>IVA (${(q.taxRate * 100).toFixed(0)}%):</span><strong>$${money(taxVal)}</strong></div>
+      <div class="p-total-final"><span>TOTAL ${q.currency}</span><span>$${money(q.total)}</span></div>
+      <div class="p-tax-flag">IVA INCLUIDO</div>
+    ` : `
+      <div class="p-total-final"><span>TOTAL ${q.currency}</span><span>$${money(q.total)}</span></div>
+      <div class="p-tax-flag">PRECIO MÁS IVA</div>
+    `;
+
+    const combinedNotes = [
+      q.terms || '',
+      q.notes ? `Notas adicionales:\n${q.notes}` : ''
+    ].filter(Boolean).join('\n\n');
+
+    document.getElementById('print-area').innerHTML = `
+      <div class="p-header">
+        <div class="p-brand-col">
+          ${logoHtml}
+          <div class="p-party-line"><span class="p-lbl">${em.razonSocial}</span>${em.rfc ? ` · RFC: ${em.rfc}` : ''}</div>
+          ${em.direccion ? `<div class="p-party-line">${em.direccion}</div>` : ''}
+        </div>
+
+        <div class="p-doc-summary">
+          <div class="p-doc-label">COTIZACIÓN</div>
+          <div class="p-folio-line">Folio #${q.folio}</div>
+          <table class="p-meta-table">
+            <tr>
+              <td class="p-meta-key">Fecha</td>
+              <td class="p-meta-val">${q.date}</td>
+            </tr>
+            <tr>
+              <td class="p-meta-key">Vigencia</td>
+              <td class="p-meta-val">${q.validity || '15 días'}</td>
+            </tr>
+            <tr>
+              <td class="p-meta-key">Moneda</td>
+              <td class="p-meta-val">${q.currency}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-parties">
+        <div class="p-party-col">
+          <div class="p-party-kicker">Emisor</div>
+          <div class="p-party-name">${em.nombre}</div>
+          ${em.regimen ? `<div class="p-party-line"><span class="p-lbl">Régimen:</span> ${em.regimen}</div>` : ''}
+          <div class="p-party-line"><span class="p-lbl">Teléfono:</span> ${em.telefono || 'No especificado'}</div>
+          <div class="p-party-line"><span class="p-lbl">Correo:</span> ${em.correo || 'No especificado'}</div>
+        </div>
+
+        <div class="p-party-col">
+          <div class="p-party-kicker client">Receptor / Cliente</div>
+          <div class="p-party-name">${q.client_name}</div>
+          ${q.client_rfc ? `<div class="p-party-line"><span class="p-lbl">RFC:</span> ${q.client_rfc}</div>` : ''}
+          ${q.contact ? `<div class="p-party-line"><span class="p-lbl">Atención:</span> ${q.contact}</div>` : ''}
+          <div class="p-party-line"><span class="p-lbl">Correo:</span> ${q.client_email || 'No especificado'}</div>
+          <div class="p-party-line"><span class="p-lbl">Teléfono:</span> ${q.phone || 'No especificado'}</div>
+        </div>
+      </div>
+
+      <div class="p-info-strip">
+        <div>
+          <div class="p-info-cell-k">Expedición</div>
+          <div class="p-info-cell-v">${em.direccion || 'Cd. Juárez, Chih.'}</div>
+        </div>
+        <div>
+          <div class="p-info-cell-k">Esquema Fiscal</div>
+          <div class="p-info-cell-v">${taxLabelText}</div>
+        </div>
+        <div>
+          <div class="p-info-cell-k">Divisa</div>
+          <div class="p-info-cell-v">${q.currency === 'USD' ? 'USD (Dólar)' : 'MXN (Peso)'}</div>
+        </div>
+        <div>
+          <div class="p-info-cell-k">Atendido por</div>
+          <div class="p-info-cell-v">${q.createdBy || em.razonSocial}</div>
+        </div>
+      </div>
+
+      <table class="p-table">
+        <thead>
+          <tr>
+            <th style="width:55px; text-align:center;">Cant.</th>
+            <th style="width:80px; text-align:center;">Unidad</th>
+            <th>Descripción</th>
+            <th style="width:105px; text-align:right;">P. Unitario</th>
+            <th style="width:115px; text-align:right;">Importe</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div class="p-bottom">
+        <div>
+          <div class="p-notes-title">Condiciones Comerciales y Notas</div>
+          <div class="p-notes-text">${combinedNotes || 'Sin condiciones adicionales.'}</div>
+        </div>
+        <div class="p-totals-panel">${totalsHtml}</div>
+      </div>
+    `;
+
+    const origTitle = document.title;
+    document.title = `Cotizacion_${q.folio}_${q.client_name.replace(/[^a-zA-Z0-9]/g, '_')}`;
+    setTimeout(() => {
+      window.print();
+      document.title = origTitle;
+    }, 150);
+  }
+
+  // ================= ESTATUS EN EL HISTORIAL =================
+  function updateQuoteStatus(id, status) {
+    const list = getQuotes();
+    const idx = list.findIndex(q => q.id === id);
+    if (idx === -1) return;
+    list[idx].status = status;
+    saveQuotes(list);
+    renderHistory();
+  }
+
+  // ================= ENVÍO POR WHATSAPP =================
+  function formatPhoneForWhatsApp(rawPhone) {
+    const digits = String(rawPhone || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.length === 10) return '521' + digits;
+    return digits;
+  }
+
+  function sendQuoteWhatsApp(id) {
+    const q = getQuotes().find(x => x.id === id);
+    if (!q) return;
+    const em = getActiveEmitter();
+    const phoneWa = formatPhoneForWhatsApp(q.phone);
+    const msg = encodeURIComponent(
+      `Hola ${q.contact || q.client_name}, le compartimos la cotización #${q.folio} de ${em.nombre} ` +
+      `por un total de $${money(q.total)} ${q.currency} (vigencia: ${q.validity || '15 días'}).`
+    );
+    const url = phoneWa
+      ? `https://wa.me/${phoneWa}?text=${msg}`
+      : `https://wa.me/?text=${msg}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function renderHistory() {
+    const list = getQuotes();
+    document.getElementById('hist-count').textContent = list.length;
+    const term = (document.getElementById('search-history-input')?.value || '').trim().toLowerCase();
+    const filtered = term
+      ? list.filter(q =>
+          String(q.folio || '').toLowerCase().includes(term) ||
+          String(q.client_name || '').toLowerCase().includes(term)
+        )
+      : list;
+
+    const container = document.getElementById('history-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:#94a3b8; font-size:13px; padding:20px;">${list.length === 0 ? 'Sin cotizaciones guardadas.' : 'No se encontraron cotizaciones con ese filtro.'}</div>`;
+      return;
+    }
+    container.innerHTML = filtered.map(q => {
+      const st = q.status || 'Pendiente';
+      return `
+      <div class="hist-item ${editingId === q.id ? 'active-edit' : ''}">
+        <div class="hist-top">
+          <span class="hist-folio">#${q.folio}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <select onchange="updateQuoteStatus(${q.id}, this.value)" style="width:auto; padding:2px 6px; font-size:10.5px; font-weight:700;">
+              <option value="Pendiente" ${st === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option value="Aprobada" ${st === 'Aprobada' ? 'selected' : ''}>Aprobada</option>
+              <option value="Rechazada" ${st === 'Rechazada' ? 'selected' : ''}>Rechazada</option>
+            </select>
+            <span class="hist-date">${q.date}</span>
+          </div>
+        </div>
+        <div class="hist-client">${q.client_name}</div>
+        <div style="font-size:11px; color:var(--muted);">${q.items ? q.items.length : 0} partida(s) · ${q.currency}</div>
+        <div class="hist-bottom">
+          <span class="hist-total">$${money(q.total)} ${q.currency}</span>
+          <div class="hist-btns">
+            <button type="button" class="btn-outline" title="Enviar por WhatsApp" onclick="sendQuoteWhatsApp(${q.id})">💬</button>
+            <button type="button" class="btn-outline" title="Imprimir / PDF" onclick="reprintQ(${q.id})">🖨️</button>
+            <button type="button" class="btn-outline" title="Editar" onclick="editQ(${q.id})">✏️</button>
+            <button type="button" class="btn-outline" title="Duplicar" onclick="cloneQ(${q.id})">📋</button>
+            <button type="button" class="btn-danger" title="Eliminar" onclick="deleteQ(${q.id})">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  function exportBackup() {
+    const current = getCurrentUser();
+    const data = {
+      user: current ? current.user : 'default',
+      emitter: getActiveEmitter(),
+      quotes: getQuotes(),
+      clients: getClients(),
+      catalogItems: getCatalogItems(),
+      logo: localStorage.getItem(getUserKey('ixgr_logo')) || null,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Respaldo_IndustriXPro_${data.user}_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.emitter) saveEmitterData(data.emitter);
+        if (data.quotes) saveQuotes(data.quotes);
+        if (data.clients) { saveClients(data.clients); populateClientSelector(); }
+        if (data.catalogItems) { saveCatalogItems(data.catalogItems); populateCatalogItemSelector(); }
+        if (data.logo) localStorage.setItem(getUserKey('ixgr_logo'), data.logo);
+        applySavedLogo(); renderEmitterSummary(); updateFolio(); renderHistory();
+        alert("Respaldo del usuario restaurado correctamente.");
+      } catch(err) { alert("Archivo de respaldo inválido."); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  // ================= CATÁLOGO DE CLIENTES =================
+  function getClients() {
+    try { return JSON.parse(localStorage.getItem(getUserKey('ixgr_clients')) || '[]'); } catch(e) { return []; }
+  }
+  function saveClients(arr) { localStorage.setItem(getUserKey('ixgr_clients'), JSON.stringify(arr)); }
+
+  function populateClientSelector() {
+    const sel = document.getElementById('client-selector');
+    if (!sel) return;
+    const list = getClients().sort((a, b) => a.name.localeCompare(b.name));
+    sel.innerHTML = '<option value="">-- Nuevo cliente / Escribir manualmente --</option>' +
+      list.map(c => `<option value="${c.id}">${c.name}${c.rfc ? ' (' + c.rfc + ')' : ''}</option>`).join('');
+  }
+
+  function fillClientFromSelector() {
+    const id = document.getElementById('client-selector').value;
+    if (!id) return;
+    const c = getClients().find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('client_name').value = c.name || '';
+    document.getElementById('client_rfc').value = c.rfc || '';
+    document.getElementById('contact').value = c.contact || '';
+    document.getElementById('client_email').value = c.email || '';
+    document.getElementById('phone').value = c.phone || '';
+  }
+
+  function saveCurrentClientToCatalog() {
+    const name = document.getElementById('client_name').value.trim();
+    if (!name) { alert("Escribe al menos el nombre del cliente."); return; }
+    autoSaveClient({
+      client_name: name,
+      client_rfc: document.getElementById('client_rfc').value.trim().toUpperCase(),
+      contact: document.getElementById('contact').value.trim(),
+      client_email: document.getElementById('client_email').value.trim(),
+      phone: document.getElementById('phone').value.trim()
+    }, true);
+  }
+
+  function autoSaveClient(q, notify = false) {
+    const name = (q.client_name || '').trim();
+    if (!name || name === "CLIENTE MOSTRADOR") return;
+    const list = getClients();
+    const idx = list.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+    const clientData = {
+      id: idx !== -1 ? list[idx].id : Date.now(),
+      name: name,
+      rfc: q.client_rfc || (idx !== -1 ? list[idx].rfc : ''),
+      contact: q.contact || (idx !== -1 ? list[idx].contact : ''),
+      email: q.client_email || (idx !== -1 ? list[idx].email : ''),
+      phone: q.phone || (idx !== -1 ? list[idx].phone : '')
+    };
+    if (idx !== -1) list[idx] = clientData;
+    else list.push(clientData);
+    saveClients(list);
+    populateClientSelector();
+    if (notify) alert("Cliente guardado/actualizado en el catálogo.");
+  }
+
+  function openClientsModal() {
+    resetClientForm();
+    renderClientsList();
+    document.getElementById('clients-modal').style.display = 'flex';
+  }
+  function closeClientsModal() { document.getElementById('clients-modal').style.display = 'none'; }
+
+  function saveClientFromModal(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit-client-id').value;
+    const name = document.getElementById('cat-c-name').value.trim();
+    const rfc = document.getElementById('cat-c-rfc').value.trim().toUpperCase();
+    const contact = document.getElementById('cat-c-contact').value.trim();
+    const email = document.getElementById('cat-c-email').value.trim();
+    const phone = document.getElementById('cat-c-phone').value.trim();
+    if (!name) return;
+
+    const list = getClients();
+    if (id) {
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx !== -1) list[idx] = { id: list[idx].id, name, rfc, contact, email, phone };
+    } else {
+      if (list.some(x => x.name.toLowerCase() === name.toLowerCase())) {
+        alert("Ya existe un cliente con ese nombre."); return;
+      }
+      list.push({ id: Date.now(), name, rfc, contact, email, phone });
+    }
+    saveClients(list);
+    resetClientForm();
+    renderClientsList();
+    populateClientSelector();
+  }
+
+  function editCatalogClient(id) {
+    const c = getClients().find(x => String(x.id) === String(id));
+    if (!c) return;
+    document.getElementById('edit-client-id').value = c.id;
+    document.getElementById('cat-c-name').value = c.name || '';
+    document.getElementById('cat-c-rfc').value = c.rfc || '';
+    document.getElementById('cat-c-contact').value = c.contact || '';
+    document.getElementById('cat-c-email').value = c.email || '';
+    document.getElementById('cat-c-phone').value = c.phone || '';
+    document.getElementById('btn-save-client').textContent = "Actualizar Cliente";
+    document.getElementById('btn-save-client').className = "btn-blue";
+    document.getElementById('btn-cancel-client').style.display = "inline-flex";
+  }
+
+  function resetClientForm() {
+    ['edit-client-id','cat-c-name','cat-c-rfc','cat-c-contact','cat-c-email','cat-c-phone'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('btn-save-client').textContent = "+ Guardar Cliente";
+    document.getElementById('btn-save-client').className = "btn-red";
+    document.getElementById('btn-cancel-client').style.display = "none";
+  }
+
+  function deleteCatalogClient(id) {
+    if (!confirm("¿Eliminar este cliente del catálogo?")) return;
+    saveClients(getClients().filter(x => String(x.id) !== String(id)));
+    renderClientsList();
+    populateClientSelector();
+  }
+
+  function selectClientFromModal(id) {
+    document.getElementById('client-selector').value = id;
+    fillClientFromSelector();
+    closeClientsModal();
+  }
+
+  function renderClientsList() {
+    const term = (document.getElementById('search-client-input')?.value || '').toLowerCase();
+    const list = getClients()
+      .filter(c => c.name.toLowerCase().includes(term) || (c.rfc && c.rfc.toLowerCase().includes(term)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const container = document.getElementById('clients-list-container');
+    if (list.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:12px; padding:16px;">No hay clientes registrados.</div>';
+      return;
+    }
+    container.innerHTML = list.map(c => `
+      <div class="user-row">
+        <div>
+          <strong>${c.name}</strong> ${c.rfc ? `<span class="role-tag">${c.rfc}</span>` : ''}
+          <div style="font-size:11px; color:#64748b;">
+            ${c.contact ? '👤 ' + c.contact + ' · ' : ''}${c.phone ? '📞 ' + c.phone + ' · ' : ''}${c.email || ''}
+          </div>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn-outline" style="padding:3px 7px; font-size:11px;" title="Usar en cotización" onclick="selectClientFromModal(${c.id})">Usar</button>
+          <button type="button" class="btn-outline" style="padding:3px 7px; font-size:11px;" title="Editar" onclick="editCatalogClient(${c.id})">✏️</button>
+          <button type="button" class="btn-danger" title="Eliminar" onclick="deleteCatalogClient(${c.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ================= CATÁLOGO DE PRODUCTOS / SERVICIOS =================
+  function getCatalogItems() {
+    try { return JSON.parse(localStorage.getItem(getUserKey('ixgr_items')) || '[]'); } catch (e) { return []; }
+  }
+  function saveCatalogItems(arr) {
+    localStorage.setItem(getUserKey('ixgr_items'), JSON.stringify(arr));
+  }
+
+  function populateCatalogItemSelector() {
+    const sel = document.getElementById('catalog-item-selector');
+    if (!sel) return;
+    const list = getCatalogItems().sort((a, b) => a.desc.localeCompare(b.desc));
+    sel.innerHTML = '<option value="">-- Seleccionar producto o servicio guardado --</option>' +
+      list.map(it => `<option value="${it.id}">${it.desc} ($${money(it.price)} / ${it.unit})</option>`).join('');
+  }
+
+  function saveCurrentItemToCatalog() {
+    const desc = document.getElementById('item-desc').value.trim();
+    const qty = parseFloat(document.getElementById('item-qty').value) || 1;
+    const unit = document.getElementById('item-unit').value;
+    const price = parseFloat(document.getElementById('item-price').value);
+    if (!desc || isNaN(price) || price < 0) {
+      alert("Escribe la descripción y un precio unitario válido para guardar en el catálogo.");
+      return;
+    }
+    const list = getCatalogItems();
+    const idx = list.findIndex(x => x.desc.toLowerCase() === desc.toLowerCase());
+    const entry = {
+      id: idx !== -1 ? list[idx].id : Date.now(),
+      desc,
+      qty,
+      unit,
+      price
+    };
+    if (idx !== -1) list[idx] = entry;
+    else list.push(entry);
+    saveCatalogItems(list);
+    populateCatalogItemSelector();
+    alert("Partida guardada en el catálogo.");
+  }
+
+  function insertCatalogItem(id) {
+    const found = getCatalogItems().find(x => String(x.id) === String(id));
+    if (!found) return;
+    document.getElementById('item-desc').value = found.desc;
+    document.getElementById('item-qty').value = found.qty;
+    document.getElementById('item-unit').value = found.unit;
+    document.getElementById('item-price').value = found.price;
+    addItem();
+  }
+
+  function openCatalogModal() {
+    resetCatalogForm();
+    renderCatalogList();
+    document.getElementById('catalog-modal').style.display = 'flex';
+  }
+  function closeCatalogModal() { document.getElementById('catalog-modal').style.display = 'none'; }
+
+  function saveCatalogFromModal(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit-cat-id').value;
+    const desc = document.getElementById('cat-p-desc').value.trim();
+    const qty = parseFloat(document.getElementById('cat-p-qty').value) || 1;
+    const unit = document.getElementById('cat-p-unit').value;
+    const price = parseFloat(document.getElementById('cat-p-price').value);
+    if (!desc || isNaN(price) || price < 0) return;
+
+    const list = getCatalogItems();
+    if (id) {
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx !== -1) list[idx] = { id: list[idx].id, desc, qty, unit, price };
+    } else {
+      if (list.some(x => x.desc.toLowerCase() === desc.toLowerCase())) {
+        alert("Ya existe un concepto con esa descripción."); return;
+      }
+      list.push({ id: Date.now(), desc, qty, unit, price });
+    }
+    saveCatalogItems(list);
+    resetCatalogForm();
+    renderCatalogList();
+    populateCatalogItemSelector();
+  }
+
+  function editCatalogProduct(id) {
+    const it = getCatalogItems().find(x => String(x.id) === String(id));
+    if (!it) return;
+    document.getElementById('edit-cat-id').value = it.id;
+    document.getElementById('cat-p-desc').value = it.desc || '';
+    document.getElementById('cat-p-qty').value = it.qty || 1;
+    document.getElementById('cat-p-unit').value = it.unit || 'Servicio';
+    document.getElementById('cat-p-price').value = it.price || 0;
+    document.getElementById('btn-save-cat').textContent = "Actualizar Concepto";
+    document.getElementById('btn-save-cat').className = "btn-blue";
+    document.getElementById('btn-cancel-cat').style.display = "inline-flex";
+  }
+
+  function resetCatalogForm() {
+    ['edit-cat-id','cat-p-desc','cat-p-price'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('cat-p-qty').value = '1';
+    document.getElementById('cat-p-unit').value = 'Servicio';
+    document.getElementById('btn-save-cat').textContent = "+ Guardar Concepto";
+    document.getElementById('btn-save-cat').className = "btn-red";
+    document.getElementById('btn-cancel-cat').style.display = "none";
+  }
+
+  function deleteCatalogProduct(id) {
+    if (!confirm("¿Eliminar este concepto del catálogo?")) return;
+    saveCatalogItems(getCatalogItems().filter(x => String(x.id) !== String(id)));
+    renderCatalogList();
+    populateCatalogItemSelector();
+  }
+
+  function renderCatalogList() {
+    const term = (document.getElementById('search-cat-input')?.value || '').toLowerCase();
+    const list = getCatalogItems()
+      .filter(it => it.desc.toLowerCase().includes(term))
+      .sort((a, b) => a.desc.localeCompare(b.desc));
+    const container = document.getElementById('catalog-list-container');
+    if (list.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:12px; padding:16px;">No hay conceptos registrados.</div>';
+      return;
+    }
+    container.innerHTML = list.map(it => `
+      <div class="user-row">
+        <div>
+          <strong>${it.desc}</strong>
+          <div style="font-size:11px; color:#64748b;">Unidad: <strong>${it.unit}</strong> · Cant. base: <strong>${it.qty}</strong> · Precio: <strong>$${money(it.price)}</strong></div>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn-outline" style="padding:3px 7px; font-size:11px;" title="Agregar a cotización" onclick="insertCatalogItem(${it.id}); closeCatalogModal();">Agregar</button>
+          <button type="button" class="btn-outline" style="padding:3px 7px; font-size:11px;" title="Editar" onclick="editCatalogProduct(${it.id})">✏️</button>
+          <button type="button" class="btn-danger" title="Eliminar" onclick="deleteCatalogProduct(${it.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
